@@ -9,7 +9,7 @@ using namespace std;
 
 #define M_PI 3.14159265358979323846
 
-void store_simulation(string path, vector<float> x1, vector<float> x2, vector<float> y1, vector<float> y2)
+void store_simulation(string path, vector<float>& x1, vector<float>& x2, vector<float>& y1, vector<float>& y2, vector<float>& t, vector<float>& th1, vector<float>& th2)
 {
     ofstream file(path);
 
@@ -19,10 +19,10 @@ void store_simulation(string path, vector<float> x1, vector<float> x2, vector<fl
         return;
     }
 
-    file << "x1,y1,x2,y2\n";
+    file << "x1,y1,x2,y2,t,th1,th2\n";
     for (int i = 0; i < x1.size(); i++)
     {
-        file << x1[i] << "," << y1[i] << "," << x2[i] << "," << y2[i] << "\n";
+        file << x1[i] << "," << y1[i] << "," << x2[i] << "," << y2[i] << "," << t[i] << "," << th1[i] << "," << th2[i] << "\n";
     }
 
     file.close();
@@ -71,8 +71,8 @@ int main()
     const int m1 = 1;
     const int m2 = 1;
 
-    float theta1 = 180 * M_PI / 180;
-    float theta2 = 176 * M_PI / 180;
+    float theta1 = 30 * M_PI / 180;
+    float theta2 = 30 * M_PI / 180;
 
     float v_angular1 = 0;
     float v_angular2 = 0;
@@ -99,7 +99,7 @@ int main()
     }
 
     float x1, x2, y1, y2;
-    vector<float> v_x1, v_x2, v_y1, v_y2;
+    vector<float> v_x1, v_x2, v_y1, v_y2, v_t, v_th1, v_th2;
 
     float frames = 1.0f / 60.0f;
     int step = frames / dt;
@@ -115,9 +115,12 @@ int main()
         v_x2.push_back(x2);
         v_y1.push_back(y1);
         v_y2.push_back(y2);
+        v_t.push_back(i * dt);
+        v_th1.push_back(res1[i] * M_PI / 180.0f);
+        v_th2.push_back(res2[i] * M_PI / 180.0f);
     }
 
-    store_simulation(path, v_x1, v_x2, v_y1, v_y2);
+    store_simulation(path, v_x1, v_x2, v_y1, v_y2, v_t, v_th1, v_th2);
 
     return 0;
 }
