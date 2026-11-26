@@ -5,7 +5,7 @@
 namespace constants
 {
 
-const string path = "../../data/test.csv";
+const std::string path = "../../data/test.csv";
 
 const int l1 = 1;
 const int l2 = 1;

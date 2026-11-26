@@ -1,3 +1,5 @@
+import winsound
+
 import matplotlib.pyplot as plt
 import polars as pl
 from matplotlib.animation import FuncAnimation, FFMpegWriter
@@ -20,63 +22,80 @@ def get_data(path):
     theta1 = df["th1"].to_list()
     theta2 = df["th2"].to_list()
 
-    return x1, x2, y1, y2, t, theta1, theta2
+    e_pot = df["e_pot"].to_list()
+    e_cin = df["e_cin"].to_list()
 
-
-def get_angles(x1, x2, y1, y2):
-
-    l_theta1 = []
-    l_theta2 = []
-
-    for i in range(len(x1)):
-        l_theta1.append(np.atan2(x1[i], -y1[i]))
-
-        dx = x2[i] - x1[i]
-        dy = y2[i] - y1[i]
-
-        l_theta2.append(np.atan2(dx, -dy))
-
-    return l_theta1, l_theta2
-
+    return x1, x2, y1, y2, t, theta1, theta2, e_pot, e_cin
 
 def map_angles(theta1, theta2):
     plt.plot(theta1, theta2, label="theta1")
+    plt.xlim(-np.pi, np.pi)
+    plt.ylim(-np.pi, np.pi)
+    plt.show()
+    # plt.savefig("src/py/plots/angles.png")
 
-    plt.savefig("src/py/plots/angles.png")
 
+def plot_energy(e_pot, e_cin):
+    e_tot = np.array(e_pot) + np.array(e_cin)
+    print(e_tot[0], e_tot[-1])
+    plt.plot(e_pot)
+    plt.plot(e_cin)
+    plt.plot(np.array(e_pot) + np.array(e_cin), label="total energy")
+    plt.show()
 
-def animate_pendulum(x1, x2, y1, y2):
-    fps = 120
+def animate_pendulum(x1, x2, y1, y2, theta1, theta2, e_pot, e_cin, t):
+    fps = 60
     interval = 1000 / fps
 
     # https://matplotlib.org/stable/gallery/animation/double_pendulum.html
-    fig = plt.figure(figsize=(5, 4))
-    ax = fig.add_subplot(autoscale_on=False, xlim=(-2, 2), ylim=(-2, 2))
-    ax.set_aspect("equal")
-    ax.grid()
+    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(6, 8))
+ 
+    ax1.set_xlim(-2, 2)
+    ax1.set_ylim(-2, 2)
+    ax1.set_aspect("equal")
+    ax1.set_title("Double Pendulum")
+    ax1.grid(True)
+    (line,) = ax1.plot([], [], "o-", lw=2)
 
-    (line,) = ax.plot([], [], "o-", lw=2)
+    ax2.set_title("Angles")
+    ax2.set_xlim(-np.pi, np.pi)
+    ax2.set_ylim(-np.pi, np.pi)
+    (theta,) = ax2.plot([], [], ".", lw=1)
+
+    e_tot = np.array(e_pot) + np.array(e_cin)
+    ax3.set_xlim(t[0], t[-1])
+    ax3.set_ylim(0, np.max(e_tot) * 1.1)
+    ax3.set_title("Energy")
+    (energy_pot,) = ax3.plot([], [], lw=1, label="E_pot")
+    (energy_cin,) = ax3.plot([], [], lw=1, label="E_cin")
+    (energy_total,) = ax3.plot([], [], lw=1.5, color="black", label="E_tot")
+    ax3.legend()
 
     def animate(i):
-        thisx = [0, x1[i], x2[i]]
-        thisy = [0, y1[i], y2[i]]
 
-        line.set_data(thisx, thisy)
-        return (line,)
+        line.set_data([0, x1[i], x2[i]], [0, y1[i], y2[i]])
+        theta.set_data(theta1[:i], theta2[:i])
+        energy_pot.set_data(t[:i],e_pot[:i])
+        energy_cin.set_data(t[:i],e_cin[:i])
+        energy_total.set_data(t[:i], np.array(e_pot[:i]) + np.array(e_cin[:i]))
+
+        return line,theta, energy_pot, energy_cin, energy_total
 
     mpl.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
     anim = FuncAnimation(fig, animate, frames=len(x1), interval=interval, blit=True)
+    # plt.show()
     writer = FFMpegWriter(fps=fps)
     anim.save("src/py/plots/pendulum.mp4", writer=writer)
 
 
 def main():
     path = "data/test.csv"
-    x1, x2, y1, y2, t, theta1, theta2 = get_data(path)
+    x1, x2, y1, y2, t, theta1, theta2, e_pot, e_cin = get_data(path)
 
-    map_angles(theta1, theta2)
+    # plot_energy(e_pot, e_cin)
+    # map_angles(theta1, theta2)
 
-    animate_pendulum(x1, x2, y1, y2)
+    animate_pendulum(x1, x2, y1, y2, theta1, theta2, e_pot, e_cin, t)
 
 
 main()
