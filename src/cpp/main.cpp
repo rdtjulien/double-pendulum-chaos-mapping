@@ -6,63 +6,13 @@
 #include <array>
 
 #include "constants.h"
+#include "rk4.h"
+#include "save_sim.h"
 
 using namespace constants;
 using namespace std;
 
 #define M_PI 3.14159265358979323846
-
-void store_simulation(string path, vector<float> &x1, vector<float> &x2, vector<float> &y1, vector<float> &y2, vector<float> &t, vector<float> &th1, vector<float> &th2, vector<float> &e_pot, vector<float> &e_cin)
-{
-    ofstream file(path);
-
-    if (!file.is_open())
-    {
-        cerr << "Failed to open" << endl;
-        return;
-    }
-
-    file << "x1,y1,x2,y2,t,th1,th2,e_pot,e_cin\n";
-    for (int i = 0; i < x1.size(); i++)
-    {
-        file << x1[i] << "," << y1[i] << "," << x2[i] << "," << y2[i] << "," << t[i] << "," << th1[i] << "," << th2[i] << "," << e_pot[i] << "," << e_cin[i] << "\n";
-    }
-
-    file.close();
-}
-
-array<float, 4> derivate(float theta1, float theta2, int m1, int m2, int l1, int l2, float g, float w1, float w2)
-{
-
-    float delta = theta1 - theta2;
-
-    float denominator = 2.0f * m1 + m2 - m2 * cos(2.0f * delta);
-
-    float v_w1 = (-g * (2.0f * m1 + m2) * sin(theta1) - m2 * g * sin(theta1 - 2.0f * theta2) - 2.0f * sin(delta) * m2 * (w2 * w2 * l2 + w1 * w1 * l1 * cos(delta))) / (l1 * denominator);
-    float v_w2 = (2.0f * sin(delta) * (w1 * w1 * l1 * (m1 + m2) + g * (m1 + m2) * cos(theta1) + w2 * w2 * l2 * m2 * cos(delta))) / (l2 * denominator);
-
-    return {v_w1, v_w2, w1, w2};
-}
-
-float update_rk(float dt, float k1, float k2, float k3, float k4)
-{
-    return dt / 6.0f * (k1 + 2.0f * k2 + 2.0f * k3 + k4);
-}
-
-array<float, 4> rk4_step(float theta1, float theta2, int m1, int m2, int l1, int l2, float g, float w1, float w2, float dt)
-{
-    auto [rk1_w1, rk1_w2, rk1_theta1, rk1_theta2] = derivate(theta1, theta2, m1, m2, l1, l2, g, w1, w2);
-    auto [rk2_w1, rk2_w2, rk2_theta1, rk2_theta2] = derivate(theta1 + 0.5f * dt * rk1_theta1, theta2 + 0.5f * dt * rk1_theta2, m1, m2, l1, l2, g, w1 + 0.5f * dt * rk1_w1, w2 + 0.5f * dt * rk1_w2);
-    auto [rk3_w1, rk3_w2, rk3_theta1, rk3_theta2] = derivate(theta1 + 0.5f * dt * rk2_theta1, theta2 + 0.5f * dt * rk2_theta2, m1, m2, l1, l2, g, w1 + 0.5f * dt * rk2_w1, w2 + 0.5f * dt * rk2_w2);
-    auto [rk4_w1, rk4_w2, rk4_theta1, rk4_theta2] = derivate(theta1 + dt * rk3_theta1, theta2 + dt * rk3_theta2, m1, m2, l1, l2, g, w1 + dt * rk3_w1, w2 + dt * rk3_w2);
-
-    theta1 += update_rk(dt, rk1_theta1, rk2_theta1, rk3_theta1, rk4_theta1);
-    theta2 += update_rk(dt, rk1_theta2, rk2_theta2, rk3_theta2, rk4_theta2);
-    w1 += update_rk(dt, rk1_w1, rk2_w1, rk3_w1, rk4_w1);
-    w2 += update_rk(dt, rk1_w2, rk2_w2, rk3_w2, rk4_w2);
-
-    return {theta1, theta2, w1, w2};
-}
 
 int main()
 {
@@ -88,21 +38,8 @@ int main()
 
         auto [theta1_o, theta2_o, w1, w2] = rk4_step(theta1, theta2, m1, m2, l1, l2, gravity, v_angular1, v_angular2, dt);
 
-        if(theta1_o < -M_PI){
-            theta1 = theta1_o + M_PI*2; 
-        } else if (theta1_o > M_PI) {
-            theta1 = theta1_o - M_PI*2;
-        } else {
-            theta1 = theta1_o;
-        }
-
-        if(theta2_o < -M_PI){
-            theta2 = theta2_o + M_PI*2; 
-        } else if (theta2_o > M_PI) {
-            theta2 = theta2_o - M_PI*2;
-        } else {
-            theta2 = theta2_o;
-        }
+        theta1 = remainder(theta1_o, M_PI * 2);
+        theta2 = remainder(theta2_o, M_PI * 2);
 
         v_angular1 = w1;
         v_angular2 = w2;
