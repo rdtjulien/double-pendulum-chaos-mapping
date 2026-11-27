@@ -1,14 +1,9 @@
+import matplotlib.animation as animation_pendulum
 import matplotlib.pyplot as plt
 import numpy as np
-from numpy import cos, sin
-
-import matplotlib.animation as animation_pendulum
-from matplotlib.animation import FFMpegWriter
-
 import polars as pl
 import scipy.integrate
-import imageio_ffmpeg
-import matplotlib as mpl
+from numpy import cos, sin
 
 df = pl.read_csv("data/test.csv")
 
@@ -20,13 +15,18 @@ t = df["t"].to_numpy()
 theta1_cpp = df["th1"].to_list()
 theta2_cpp = df["th2"].to_list()
 
+
+def rmse(x1, x2):
+    return (np.sqrt((x1 - x2) ** 2).mean()).round(2)
+
+
 def compare(x1, x2, y1, y2, x1_cpp, x2_cpp, y1_cpp, y2_cpp):
 
     plt.figure(figsize=(14, 10))
     plt.subplot(2, 2, 1)
     plt.plot(t, x1, label="x1 matplotlib")
     plt.plot(t, x1_cpp, label="x1 cpp")
-    plt.title("x1 comparison")
+    plt.title(f"x1 comparison, RMSE {rmse(x1, x1_cpp)}")
     plt.xlabel("Time")
     plt.ylabel("Position")
     plt.legend()
@@ -34,7 +34,7 @@ def compare(x1, x2, y1, y2, x1_cpp, x2_cpp, y1_cpp, y2_cpp):
     plt.subplot(2, 2, 2)
     plt.plot(t, x2, label="x2 matplotlib")
     plt.plot(t, x2_cpp, label="x2 cpp")
-    plt.title("x2 comparison")
+    plt.title(f"x2 comparison, RMSE {rmse(x2, x2_cpp)}")
     plt.xlabel("Time")
     plt.ylabel("Position")
     plt.legend()
@@ -42,7 +42,7 @@ def compare(x1, x2, y1, y2, x1_cpp, x2_cpp, y1_cpp, y2_cpp):
     plt.subplot(2, 2, 3)
     plt.plot(t, y1, label="y1 matplotlib")
     plt.plot(t, y1_cpp, label="y1 cpp")
-    plt.title("y1 comparison")
+    plt.title(f"y1 comparison, RMSE {rmse(y1, y1_cpp)}")
     plt.xlabel("Time")
     plt.ylabel("Position")
     plt.legend()
@@ -50,12 +50,13 @@ def compare(x1, x2, y1, y2, x1_cpp, x2_cpp, y1_cpp, y2_cpp):
     plt.subplot(2, 2, 4)
     plt.plot(t, y2, label="y2 matplotlib")
     plt.plot(t, y2_cpp, label="y2 cpp")
-    plt.title("y2 comparison")
+    plt.title(f"y2 comparison, RMSE {rmse(y2, y2_cpp)}")
     plt.xlabel("Time")
     plt.ylabel("Position")
     plt.legend()
     plt.savefig("src/py/plots/comparison.png")
     plt.show()
+
 
 # https://matplotlib.org/stable/gallery/animation/double_pendulum.html
 
