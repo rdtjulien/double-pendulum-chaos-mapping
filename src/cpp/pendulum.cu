@@ -83,9 +83,11 @@ __global__ void pendulumKernels(float* pixels ,int width, int height, float dt, 
             t.theta1 = remainderf(t.theta1, M_PI*2);
             t.theta2 = remainderf(t.theta2, M_PI*2);
         }
-    
-        pixels[index*2] = t.theta1;
-        pixels[index*2+1] = t.theta2;
+        
+        pixels[index*4] = x;
+        pixels[index*4+1] = t.theta1;
+        pixels[index*4+2] = y;
+        pixels[index*4+3] = t.theta2;
     }
 }
 
@@ -98,10 +100,10 @@ __host__ void store_sim(string path, float *pixels, int size){
         return;
     }
 
-    file << "t1,t2\n";
-    for (int i = 0; i < size; i+=2)
+    file << "x,y,t1,t2\n";
+    for (int i = 0; i < size; i+=4)
     {
-        file << pixels[i] << "," << pixels[i+1]<< "\n";
+        file << pixels[i] << "," << pixels[i+2]<< "," << pixels[i+1]<< "," << pixels[i+3]<< "\n";
     }
 
     file.close();
@@ -119,7 +121,7 @@ int main(){
     float *pixels;
     float *d_pixels;
 
-    float v_size = N * 2;
+    float v_size = N * 4;
 
     pixels = (float*)malloc(sizeof(float)*v_size);
 
