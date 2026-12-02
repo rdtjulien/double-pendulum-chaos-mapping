@@ -29,8 +29,8 @@ __device__ Derivate derivate(float theta1, float theta2, float l1, float l2, flo
 
     float denominator = 2.0f * m1 + m2 - m2 * cosf(2.0f * delta);
 
-    float v_w1 = (-g * (2.0f * m1 + m2) * sin(theta1) - m2 * g * sin(theta1 - 2.0f * theta2) - 2.0f * sin(delta) * m2 * (w2 * w2 * l2 + w1 * w1 * l1 * cos(delta))) / (l1 * denominator);
-    float v_w2 = (2.0f * sin(delta) * (w1 * w1 * l1 * (m1 + m2) + g * (m1 + m2) * cos(theta1) + w2 * w2 * l2 * m2 * cos(delta))) / (l2 * denominator);
+    float v_w1 = (-g * (2.0f * m1 + m2) * sinf(theta1) - m2 * g * sinf(theta1 - 2.0f * theta2) - 2.0f * sinf(delta) * m2 * (w2 * w2 * l2 + w1 * w1 * l1 * cosf(delta))) / (l1 * denominator);
+    float v_w2 = (2.0f * sinf(delta) * (w1 * w1 * l1 * (m1 + m2) + g * (m1 + m2) * cosf(theta1) + w2 * w2 * l2 * m2 * cosf(delta))) / (l2 * denominator);
 
     return {v_w1, v_w2, w1, w2};
 }
@@ -44,9 +44,9 @@ __device__ Update rk4(Update t, float dt){
     float g = 9.81;
     
     Derivate k1 = derivate(t.theta1, t.theta2, l1, l2, m1, m2, g, t.w1, t.w2);
-    Derivate k2 = derivate(t.theta1 + 0.5f * dt * k1.w1, t.theta2 + 0.5f * dt * k1.w2, m1, m2, l1, l2, g, t.w1 + 0.5f * dt * k1.v_w1, t.w2 + 0.5f * dt * k1.v_w2);
-    Derivate k3 = derivate(t.theta1 + 0.5f * dt * k2.w1, t.theta2 + 0.5f * dt * k2.w2, m1, m2, l1, l2, g, t.w1 + 0.5f * dt * k2.v_w1, t.w2 + 0.5f * dt * k2.v_w2);
-    Derivate k4 = derivate(t.theta1 + dt * k3.w1, t.theta2 + dt * k3.w2, m1, m2, l1, l2, g, t.w1 + dt * k3.v_w1, t.w2 + dt * k3.v_w2);
+    Derivate k2 = derivate(t.theta1 + 0.5f * dt * k1.w1, t.theta2 + 0.5f * dt * k1.w2, l1, l2, m1, m2, g, t.w1 + 0.5f * dt * k1.v_w1, t.w2 + 0.5f * dt * k1.v_w2);
+    Derivate k3 = derivate(t.theta1 + 0.5f * dt * k2.w1, t.theta2 + 0.5f * dt * k2.w2, l1, l2, m1, m2, g, t.w1 + 0.5f * dt * k2.v_w1, t.w2 + 0.5f * dt * k2.v_w2);
+    Derivate k4 = derivate(t.theta1 + dt * k3.w1, t.theta2 + dt * k3.w2, l1, l2, m1, m2, g, t.w1 + dt * k3.v_w1, t.w2 + dt * k3.v_w2);
 
     t.theta1 += dt / 6.0f * (k1.w1 + 2.0f * k2.w1 + 2.0f * k3.w1 + k4.w1);
     t.theta2 += dt / 6.0f * (k1.w2 + 2.0f * k2.w2 + 2.0f * k3.w2 + k4.w2);
