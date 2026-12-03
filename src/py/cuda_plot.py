@@ -3,43 +3,31 @@ import numpy as np
 import polars as pl
 from matplotlib import animation
 from PIL import Image
+from matplotlib.animation import FFMpegWriter, FuncAnimation
+import imageio_ffmpeg
+import matplotlib as mpl
+
+WIDTH = 1000
+HEIGHT = 1000
 
 
 def get_data(path):
-    df = pl.read_csv(path)
+    data = np.memmap(path, dtype=np.float32, mode="r")
 
-    t1 = df["t1"].to_numpy()
-    t2 = df["t2"].to_numpy()
+    size_frame = WIDTH * HEIGHT * 2
+    num_frames = len(data) // size_frame
 
-    return t1, t2
+    frames = data[: num_frames * size_frame].reshape(num_frames, HEIGHT, WIDTH, 2)
+
+    t1_frames = frames[:, :, :, 0]
+    t2_frames = frames[:, :, :, 1]
+    return t1_frames, t2_frames
 
 
 def resize_image(path):
     img = Image.open(path)
     res = img.resize((1000, 1000))
     return res
-
-
-def plot_chaos(t1, t2):
-    width = 1000
-    height = 1000
-
-    v_t1 = t1.reshape(height, width)
-    v_t2 = t2.reshape(height, width)
-
-    r = 0.5 * (1 - np.sin(v_t1))
-    g = 0.5 * (1 - np.cos(v_t2))
-    b = np.zeros_like(v_t1)
-
-    rgb = np.clip(np.dstack((r, g, b)), 0, 1)
-
-    plt.imshow(
-        rgb,
-        extent=[-np.pi, np.pi, -np.pi, np.pi],
-        origin="lower",
-    )
-    plt.savefig("src/py/plots/chaos.png")
-    # plt.show()
 
 
 def rgb(t1, t2):
@@ -50,16 +38,10 @@ def rgb(t1, t2):
     return np.clip(np.dstack((r, g, b)), 0, 1)
 
 
-def animation_chaos(t1, t2):
-    width = 1000
-    height = 1000
-    fps = 10
+def animation_chaos(t1_frames, t2_frames):
+    fps = 50
 
-    size_frames = 1_000_000
-
-    num_frames = len(t1) // size_frames
-    t1_frames = t1[: num_frames * size_frames].reshape(num_frames, height, width)
-    t2_frames = t2[: num_frames * size_frames].reshape(num_frames, height, width)
+    num_frames = len(t1_frames)
 
     fig, ax = plt.subplots(figsize=(10, 10))
 
@@ -82,10 +64,13 @@ def animation_chaos(t1, t2):
         interval=1000 / fps,
         blit=True,
     )
-    writer = animation.PillowWriter(fps=50, bitrate=1800)
-    ani.save("src/py/plots/choas.gif", writer=writer)
+    ani = FuncAnimation(fig, update, frames=num_frames, blit=True)
+    mpl.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+    writer = FFMpegWriter(fps=fps)
+    ani.save("src/py/plots/chaos.mp4", writer=writer)
 
 
-t1, t2 = get_data("data/prout.csv")
-# plot_chaos(t1, t2)
+
+t1, t2 = get_data("data/pendulum.bin")
+
 animation_chaos(t1, t2)

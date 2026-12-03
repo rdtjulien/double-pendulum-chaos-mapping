@@ -3,20 +3,21 @@
 #include <array>
 #include <cmath>
 #include <fstream>
+#include "common_includes.c"
 
 using namespace std;
 
 #define N 1'000'000L
 #define M_PI 3.14159265358979323846
 
-__device__ struct Update {
+struct Update {
     float theta1;
     float theta2;
     float w1;
     float w2;
 };
 
-__device__ struct Derivate {
+struct Derivate {
     float v_w1;
     float v_w2;
     float w1;
@@ -56,7 +57,7 @@ __device__ Update rk4(Update t, float dt){
     return t;
 }
 
-__global__ void pendulumKernels(float* pixels ,int width, int height, float dt, float tmax, int n){
+__global__ void pendulumKernels(float* pixels ,int width, int height, float dt, float tmax, int n, float fps){
 
     int x = blockIdx.x * blockDim.x + threadIdx.x;
     int y = blockIdx.y * blockDim.y + threadIdx.y;
@@ -69,30 +70,32 @@ __global__ void pendulumKernels(float* pixels ,int width, int height, float dt, 
 
         t.theta1 = -M_PI + (2.0f * M_PI * x) / width;
         t.theta2 = -M_PI + (2.0f * M_PI * y) / height;
-
         t.w1 = 0.0f;
         t.w2 = 0.0f;
 
-        float frames = 1.0f / 60.0f;
+        float frames = 1.0f / fps;
         int step = frames / dt;
         int n = ceil(tmax /dt);
+        int frame = 0;
 
         for (int i = 0; i < n; i++){
             t = rk4(t, dt);
 
             t.theta1 = remainderf(t.theta1, M_PI*2);
             t.theta2 = remainderf(t.theta2, M_PI*2);
+
+            if(i % step == 0){
+                size_t index_frame = ((size_t)width * height * frame + index) * 2;
+                pixels[index_frame] = t.theta1;   
+                pixels[index_frame +1] = t.theta2;
+                frame +=1;
+            }
         }
-        
-        pixels[index*4] = x;
-        pixels[index*4+1] = t.theta1;
-        pixels[index*4+2] = y;
-        pixels[index*4+3] = t.theta2;
     }
 }
 
-__host__ void store_sim(string path, float *pixels, int size){
-    ofstream file(path);
+__host__ void store_sim(const string &path, const float *pixels, size_t n){
+    ofstream file(path, ios::binary);
 
     if (!file.is_open())
     {
@@ -100,12 +103,7 @@ __host__ void store_sim(string path, float *pixels, int size){
         return;
     }
 
-    file << "x,y,t1,t2\n";
-    for (int i = 0; i < size; i+=4)
-    {
-        file << pixels[i] << "," << pixels[i+2]<< "," << pixels[i+1]<< "," << pixels[i+3]<< "\n";
-    }
-
+    file.write((const char*)pixels, n * sizeof(float));
     file.close();
 }
 
@@ -115,34 +113,32 @@ int main(){
     const int height = 1000;
 
     float dt = 0.0001;
-    float tmax = 20.0;
+    float tmax = 30.0;
+    float fps = 50.0;
     int n = ceil(tmax/dt);
 
     float *pixels;
     float *d_pixels;
 
-    float v_size = N * 4;
+    float v_size = N * 2 * tmax * fps;
 
     pixels = (float*)malloc(sizeof(float)*v_size);
 
-    cudaMalloc((void **)&d_pixels, v_size * sizeof(float));
+    CHECK_ERROR(cudaMalloc((void **)&d_pixels, v_size * sizeof(float)));
 
-    cudaMemcpy(d_pixels, pixels, v_size * sizeof(float), cudaMemcpyHostToDevice);
+    CHECK_ERROR(cudaMemcpy(d_pixels, pixels, v_size * sizeof(float), cudaMemcpyHostToDevice));
 
     dim3 block_size(32,4);
     dim3 grid_size((width + block_size.x - 1)/block_size.x, (height + block_size.y - 1) / block_size.y);
 
     // printf("grid size(%d, %d) and block size(%d, %d)", grid_size.x, grid_size.y, block_size.x, block_size.y);
 
-    pendulumKernels<<<grid_size,block_size>>>(d_pixels, width, height, dt, tmax, n);
-    cudaDeviceSynchronize();
+    pendulumKernels<<<grid_size,block_size>>>(d_pixels, width, height, dt, tmax, n, fps);
+    CHECK_ERROR(cudaDeviceSynchronize());
 
-    cudaMemcpy(pixels, d_pixels, v_size * sizeof(float), cudaMemcpyDeviceToHost);
+    CHECK_ERROR(cudaMemcpy(pixels, d_pixels, v_size * sizeof(float), cudaMemcpyDeviceToHost));
 
-    cout << pixels[100] << endl;
-    cout << pixels[101] << endl;
-
-    string s = "data/prout.csv";
+    string s = "data/pendulum.bin";
     store_sim(s, pixels, v_size);
 
     cudaFree(d_pixels);
