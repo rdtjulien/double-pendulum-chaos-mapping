@@ -42,15 +42,11 @@ def color_image(t1, t2, img_array):
     y = ((t2 + np.pi) / (2 * np.pi)) * HEIGHT % HEIGHT
     return img_array[y.astype(int), x.astype(int)]
 
-def animation_chaos(t1_frames, t2_frames, t="rgeb"):
+def animation_chaos(t1_frames, t2_frames):
     fps = 50
 
     num_frames = len(t1_frames)
-    # if t == "rgb":
-    #     color = rgb
-    # else:
     img_array = load_image("data/isc.png")
-        # color = color_image
 
     fig, ax = plt.subplots(figsize=(10, 10))
 
