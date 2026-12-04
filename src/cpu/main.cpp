@@ -5,9 +5,9 @@
 #include <string>
 #include <array>
 
-#include "constants.h"
-#include "rk4.h"
-#include "save_sim.h"
+#include "include/constants.h"
+#include "include/rk4.h"
+#include "include/save_sim.h"
 
 using namespace constants;
 using namespace std;

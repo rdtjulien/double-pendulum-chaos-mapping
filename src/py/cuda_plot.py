@@ -46,7 +46,7 @@ def animation_chaos(t1_frames, t2_frames):
     fps = 50
 
     num_frames = len(t1_frames)
-    img_array = load_image("data/isc.png")
+    img_array = load_image("img/isc.png")
 
     fig, ax = plt.subplots(figsize=(10, 10))
 

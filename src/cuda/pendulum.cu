@@ -112,7 +112,7 @@ int main(){
     const int width = 1000;
     const int height = 1000;
 
-    float dt = 0.0001;
+    float dt = 0.005;
     float tmax = 30.0;
     float fps = 50.0;
     int n = ceil(tmax/dt);
@@ -137,7 +137,6 @@ int main(){
     CHECK_ERROR(cudaDeviceSynchronize());
 
     CHECK_ERROR(cudaMemcpy(pixels, d_pixels, v_size * sizeof(float), cudaMemcpyDeviceToHost));
-
     string s = "data/pendulum.bin";
     store_sim(s, pixels, v_size);
 
