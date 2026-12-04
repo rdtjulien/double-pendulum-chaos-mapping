@@ -24,12 +24,6 @@ def get_data(path):
     return t1_frames, t2_frames
 
 
-def resize_image(path):
-    img = Image.open(path)
-    res = img.resize((1000, 1000))
-    return res
-
-
 def rgb(t1, t2):
     r = 0.5 * (1 - np.sin(t1))
     g = 0.5 * (1 - np.cos(t2))
@@ -37,11 +31,26 @@ def rgb(t1, t2):
 
     return np.clip(np.dstack((r, g, b)), 0, 1)
 
+def load_image(path):
+    img = Image.open(path).convert("RGB")
+    res = img.resize((WIDTH, HEIGHT))
+    return np.array(np.flipud(res))
 
-def animation_chaos(t1_frames, t2_frames):
+
+def color_image(t1, t2, img_array):
+    x = ((t1 + np.pi) / (2 * np.pi)) * WIDTH % WIDTH
+    y = ((t2 + np.pi) / (2 * np.pi)) * HEIGHT % HEIGHT
+    return img_array[y.astype(int), x.astype(int)]
+
+def animation_chaos(t1_frames, t2_frames, t="rgeb"):
     fps = 50
 
     num_frames = len(t1_frames)
+    # if t == "rgb":
+    #     color = rgb
+    # else:
+    img_array = load_image("data/isc.png")
+        # color = color_image
 
     fig, ax = plt.subplots(figsize=(10, 10))
 
@@ -52,8 +61,13 @@ def animation_chaos(t1_frames, t2_frames):
         animated=True,
     )
 
+    ax.set_title("1000x1000 pendulum chaos")
+    ax.set_xlabel("t1")
+    ax.set_ylabel("t2")
+    ax.legend()
+
     def update(index_frames):
-        color = rgb(t1_frames[index_frames], t2_frames[index_frames])
+        color = color_image(t1_frames[index_frames], t2_frames[index_frames], img_array)
         im.set_array(color)
         return (im,)
 
