@@ -39,10 +39,22 @@
 [2879, 2880, 2878, 2879, 2878, 2878, 2879, 2879, 2878, 2878]
 
 
-![t](plot.png)
+![block size](plot.png)
 
 
-### Drift Energy mechanic
+## 1 double pendulum CPU vs GPU
+
+### CPU
+
+[9, 9, 9, 9, 9, 15, 9, 9, 9, 9]
+
+### GPU
+
+[4, 5, 4, 4, 4, 4, 4, 4, 5, 4]
+
+![cpu vs gpu](cpuvsgpu.png)
+
+## Drift Energy mechanic
 
 |time 0 minute| time 20 minutes|
 |------------|------------|
