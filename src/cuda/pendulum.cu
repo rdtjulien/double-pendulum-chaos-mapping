@@ -94,6 +94,40 @@ __global__ void pendulumKernels(float* pixels ,int width, int height, float dt, 
     }
 }
 
+__global__ void flipKernel(float* flip ,int width, int height, float dt, float tmax, int n, float fps){
+    int x = blockIdx.x * blockDim.x + threadIdx.x;
+    int y = blockIdx.y * blockDim.y + threadIdx.y;
+
+    if(x < width && y < height){
+
+        int index = y * width + x;
+
+        Update t;
+
+        t.theta1 = -M_PI + (2.0f * M_PI * x) / width;
+        t.theta2 = -M_PI + (2.0f * M_PI * y) / height;
+        t.w1 = 0.0f;
+        t.w2 = 0.0f;
+
+        float frames = 1.0f / fps;
+        int step = frames / dt;
+        int n = ceil(tmax /dt);
+        int frame = 0;
+        float f_flip = -1;
+
+        for (int i = 0; i < n; i++){
+            t = rk4(t, dt);
+
+            if(t.theta1 < -M_PI || t.theta1 > M_PI || t.theta2 < -M_PI || t.theta2 > M_PI){
+                f_flip = i*dt;
+                break;
+            }
+        }
+        flip[index] = f_flip;
+
+    }
+}
+
 __host__ void store_sim(const string &path, const float *pixels, size_t n){
     ofstream file(path, ios::binary);
 
@@ -107,7 +141,7 @@ __host__ void store_sim(const string &path, const float *pixels, size_t n){
     file.close();
 }
 
-int main(){
+int main(int argc, char* argv[]){
     
     const int width = 1000;
     const int height = 1000;
@@ -117,31 +151,53 @@ int main(){
     float fps = 50.0;
     int n = ceil(tmax/dt);
 
-    float *pixels;
-    float *d_pixels;
-
-    float v_size = N * 2 * tmax * fps;
-
-    pixels = (float*)malloc(sizeof(float)*v_size);
-
-    CHECK_ERROR(cudaMalloc((void **)&d_pixels, v_size * sizeof(float)));
-
-    CHECK_ERROR(cudaMemcpy(d_pixels, pixels, v_size * sizeof(float), cudaMemcpyHostToDevice));
-
     dim3 block_size(32,4);
     dim3 grid_size((width + block_size.x - 1)/block_size.x, (height + block_size.y - 1) / block_size.y);
 
     // printf("grid size(%d, %d) and block size(%d, %d)", grid_size.x, grid_size.y, block_size.x, block_size.y);
+    cout << argv[1] << endl;
+    if(string(argv[1]) == "flip"){
+        float *flips;
+        float *d_flips;
 
-    pendulumKernels<<<grid_size,block_size>>>(d_pixels, width, height, dt, tmax, n, fps);
-    CHECK_ERROR(cudaDeviceSynchronize());
+        float flip_size = N;
+        flips = (float*)malloc(sizeof(float)*flip_size);
 
-    CHECK_ERROR(cudaMemcpy(pixels, d_pixels, v_size * sizeof(float), cudaMemcpyDeviceToHost));
-    string s = "data/pendulum.bin";
-    store_sim(s, pixels, v_size);
+        CHECK_ERROR(cudaMalloc((void **)&d_flips, flip_size * sizeof(float)));
+        CHECK_ERROR(cudaMemcpy(d_flips, flips, flip_size * sizeof(float), cudaMemcpyHostToDevice));
 
-    cudaFree(d_pixels);
-    free(pixels);
+        flipKernel<<<grid_size, block_size>>>(d_flips, width, height, dt, tmax, n, fps);
+        CHECK_ERROR(cudaDeviceSynchronize());
+        CHECK_ERROR(cudaMemcpy(flips, d_flips, flip_size * sizeof(float), cudaMemcpyDeviceToHost));
+
+        string s_flip = "data/flip.bin";
+        store_sim(s_flip, flips, flip_size);
+
+        cudaFree(d_flips);
+        free(flips);
+
+    } else {
+
+        float *pixels;
+        float *d_pixels;
+
+        float v_size = N * 2 * tmax * fps;
+
+        pixels = (float*)malloc(sizeof(float)*v_size);
+
+        CHECK_ERROR(cudaMalloc((void **)&d_pixels, v_size * sizeof(float)));
+        CHECK_ERROR(cudaMemcpy(d_pixels, pixels, v_size * sizeof(float), cudaMemcpyHostToDevice));
+
+        MEASURE_TIME_MS((pendulumKernels<<<grid_size,block_size>>>(d_pixels, width, height, dt, tmax, n, fps));
+        CHECK_ERROR(cudaDeviceSynchronize()));
+
+        CHECK_ERROR(cudaMemcpy(pixels, d_pixels, v_size * sizeof(float), cudaMemcpyDeviceToHost));
+        string s = "data/pendulum.bin";
+        store_sim(s, pixels, v_size);
+
+        cudaFree(d_pixels);
+        free(pixels);
+    }
 
     return 0;
 }
