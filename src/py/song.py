@@ -27,10 +27,9 @@ def transform_angles(theta1, theta2):
 def play_sound(sound):
     audio = (sound * 0.1).astype(np.float32)
 
-    write("src/py/plots/normal.wav", 44100, audio)
+    write("src/py/plots/sound/normal.wav", 44100, audio)
 
 
 theta1, theta2= get_data("data/test.csv")
 sound = transform_angles(theta1, theta2)
 play_sound(sound)
-# plot_angles(theta1, theta2)

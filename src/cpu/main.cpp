@@ -4,6 +4,7 @@
 #include <cmath>
 #include <string>
 #include <array>
+#include <chrono>
 
 #include "include/constants.h"
 #include "include/rk4.h"
@@ -11,6 +12,7 @@
 
 using namespace constants;
 using namespace std;
+using namespace std::chrono;
 
 #define M_PI 3.14159265358979323846
 
@@ -22,12 +24,13 @@ int main()
     float v_angular1 = 0;
     float v_angular2 = 0;
 
-    float dt = 0.0001;
-    float tmax = 20.0;
+    float dt = 0.005;
+    float tmax = 30.0;
     int N = ceil(tmax / dt);
 
     vector<float> res1, res2, w_res1, w_res2;
 
+    auto start = high_resolution_clock::now();
     for (int i = 0; i < N; i++)
     {
         res1.push_back(theta1);
@@ -44,11 +47,14 @@ int main()
         v_angular1 = w1;
         v_angular2 = w2;
     }
+    auto stop = high_resolution_clock::now();
+    auto duration = duration_cast<milliseconds>(stop-start);
+    cout << duration.count() << endl;
 
     float x1, x2, y1, y2, tmp_epot, tmp_ecin;
     vector<float> v_x1, v_x2, v_y1, v_y2, v_t, v_th1, v_th2, e_pot, e_cin;
 
-    float frames = 1.0f / 60.0f;
+    float frames = 1.0f / 50.0f;
     int step = frames / dt;
     for (int i = 0; i < N; i += step)
     {

@@ -36,6 +36,7 @@ __device__ Derivate derivate(float theta1, float theta2, float l1, float l2, flo
     return {v_w1, v_w2, w1, w2};
 }
 
+// https://www.myphysicslab.com/explain/runge-kutta-en.html
 __device__ Update rk4(Update t, float dt){
 
     float l1 = 1.0;
@@ -57,6 +58,7 @@ __device__ Update rk4(Update t, float dt){
     return t;
 }
 
+// Kernel for angles mapping
 __global__ void pendulumKernels(float* pixels ,int width, int height, float dt, float tmax, int n, float fps){
 
     int x = blockIdx.x * blockDim.x + threadIdx.x;
@@ -94,6 +96,7 @@ __global__ void pendulumKernels(float* pixels ,int width, int height, float dt, 
     }
 }
 
+// Kernel for flip mapping
 __global__ void flipKernel(float* flip ,int width, int height, float dt, float tmax, int n, float fps){
     int x = blockIdx.x * blockDim.x + threadIdx.x;
     int y = blockIdx.y * blockDim.y + threadIdx.y;
@@ -155,8 +158,7 @@ int main(int argc, char* argv[]){
     dim3 grid_size((width + block_size.x - 1)/block_size.x, (height + block_size.y - 1) / block_size.y);
 
     // printf("grid size(%d, %d) and block size(%d, %d)", grid_size.x, grid_size.y, block_size.x, block_size.y);
-    cout << argv[1] << endl;
-    if(string(argv[1]) == "flip"){
+    if(argc > 1 && string(argv[1]) == "flip"){
         float *flips;
         float *d_flips;
 
@@ -190,7 +192,7 @@ int main(int argc, char* argv[]){
 
         MEASURE_TIME_MS((pendulumKernels<<<grid_size,block_size>>>(d_pixels, width, height, dt, tmax, n, fps));
         CHECK_ERROR(cudaDeviceSynchronize()));
-
+        
         CHECK_ERROR(cudaMemcpy(pixels, d_pixels, v_size * sizeof(float), cudaMemcpyDeviceToHost));
         string s = "data/pendulum.bin";
         store_sim(s, pixels, v_size);

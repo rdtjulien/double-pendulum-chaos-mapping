@@ -4,6 +4,9 @@ import numpy as np
 import polars as pl
 import scipy.integrate
 from numpy import cos, sin
+from matplotlib.animation import FFMpegWriter, FuncAnimation
+import imageio_ffmpeg
+import matplotlib as mpl
 
 df = pl.read_csv("data/test.csv")
 
@@ -54,7 +57,7 @@ def compare(x1, x2, y1, y2, x1_cpp, x2_cpp, y1_cpp, y2_cpp):
     plt.xlabel("Time")
     plt.ylabel("Position")
     plt.legend()
-    plt.savefig("src/py/plots/comparison.png")
+    plt.savefig("src/py/plots/img/comparison.png")
     plt.show()
 
 
@@ -149,12 +152,11 @@ def animate(i):
     return line, line_cpp, time_text
 
 
-# mpl.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+mpl.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
 ani = animation_pendulum.FuncAnimation(
     fig, animate, len(y), interval=dt * 1000, blit=True
 )
-plt.show()
-# writer = FFMpegWriter(fps=60)
-# ani.save("src/py/plots/validate_pendulum.mp4", writer=writer)
+writer = FFMpegWriter(fps=60)
+ani.save("src/py/plots/video/validate_pendulum.mp4", writer=writer)
 
 compare(x1, x2, y1, y2, x1_cpp, x2_cpp, y1_cpp, y2_cpp)

@@ -27,20 +27,25 @@ def get_data(path):
 
 
 def map_angles(theta1, theta2):
-    plt.plot(theta1, theta2, label="theta1")
+    plt.scatter(theta1, theta2)
     plt.xlim(-np.pi, np.pi)
     plt.ylim(-np.pi, np.pi)
-    plt.show()
-    # plt.savefig("src/py/plots/angles.png")
-
+    plt.title("Mapping angle")
+    plt.xlabel("t1")
+    plt.ylabel("t2")
+    plt.savefig("src/py/plots/img/angles.png")
+    plt.close()
 
 def plot_energy(e_pot, e_cin):
     e_tot = np.array(e_pot) + np.array(e_cin)
-    print(e_tot[0], e_tot[-1])
-    plt.plot(e_pot)
-    plt.plot(e_cin)
-    plt.plot(np.array(e_pot) + np.array(e_cin), label="total energy")
-    plt.show()
+    plt.plot(e_pot, label="Epot")
+    plt.plot(e_cin, label="Ecin")
+    plt.plot(np.array(e_pot) + np.array(e_cin), label="Emec")
+    plt.title("Energy double pendulum")
+    plt.xlabel("Frames")
+    plt.ylabel("Joule [J]")
+    plt.savefig("src/py/plots/img/energy.png")
+    plt.close()
 
 
 def animate_pendulum(x1, x2, y1, y2, theta1, theta2, e_pot, e_cin, t):
@@ -48,7 +53,7 @@ def animate_pendulum(x1, x2, y1, y2, theta1, theta2, e_pot, e_cin, t):
     interval = 1000 / fps
 
     # https://matplotlib.org/stable/gallery/animation/double_pendulum.html
-    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(6, 8))
+    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(7, 10))
 
     ax1.set_xlim(-2, 2)
     ax1.set_ylim(-2, 2)
@@ -60,12 +65,16 @@ def animate_pendulum(x1, x2, y1, y2, theta1, theta2, e_pot, e_cin, t):
     ax2.set_title("Angles")
     ax2.set_xlim(-np.pi, np.pi)
     ax2.set_ylim(-np.pi, np.pi)
+    ax2.set_xlabel("t1")
+    ax2.set_ylabel("t2")
     (theta,) = ax2.plot([], [], ".", lw=1)
 
     e_tot = np.array(e_pot) + np.array(e_cin)
     ax3.set_xlim(t[0], t[-1])
     ax3.set_ylim(0, np.max(e_tot) * 1.1)
     ax3.set_title("Energy")
+    ax3.set_xlabel("Time [s]")
+    ax3.set_ylabel("Joule [J]")
     (energy_pot,) = ax3.plot([], [], lw=1, label="E_pot")
     (energy_cin,) = ax3.plot([], [], lw=1, label="E_cin")
     (energy_total,) = ax3.plot([], [], lw=1.5, color="black", label="E_tot")
@@ -81,19 +90,19 @@ def animate_pendulum(x1, x2, y1, y2, theta1, theta2, e_pot, e_cin, t):
 
         return line, theta, energy_pot, energy_cin, energy_total
 
-    # mpl.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+    # https://arken.nmbu.no/~jonvi/examiner/articles/python.html
+    mpl.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
     anim = FuncAnimation(fig, animate, frames=len(x1), interval=interval, blit=True)
-    plt.show()
-    # writer = FFMpegWriter(fps=fps)
-    # anim.save("src/py/plots/pendulum.mp4", writer=writer)
+    writer = FFMpegWriter(fps=fps)
+    anim.save("src/py/plots/video/pendulum.mp4", writer=writer)
 
 
 def main():
     path = "data/test.csv"
     x1, x2, y1, y2, t, theta1, theta2, e_pot, e_cin = get_data(path)
 
-    # plot_energy(e_pot, e_cin)
-    # map_angles(theta1, theta2)
+    plot_energy(e_pot, e_cin)
+    map_angles(theta1, theta2)
 
     animate_pendulum(x1, x2, y1, y2, theta1, theta2, e_pot, e_cin, t)
 

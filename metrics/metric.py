@@ -17,7 +17,7 @@ def block():
     plt.ylabel("time [ms]")
     plt.legend()
     plt.xscale("log", base=2)
-    plt.savefig("metrics/plot.png")
+    plt.savefig("metrics/plots/block.png")
     plt.close()
 
 
@@ -32,7 +32,7 @@ def cpuvsgpu():
     plt.xlabel("run")
     plt.ylabel("time [ms]")
     plt.legend()
-    plt.savefig("metrics/cpuvsgpu.png")
+    plt.savefig("metrics/plots/cpuvsgpu.png")
     plt.close()
 
 
@@ -65,7 +65,7 @@ def compare_image():
     plt.title("Substract of the 2 image")
     plt.xlabel("t1")
     plt.ylabel("t2")
-    plt.savefig("metrics/compare.png")
+    plt.savefig("metrics/plots/compare.png")
     plt.close()
 
 

@@ -39,7 +39,7 @@
 [2879, 2880, 2878, 2879, 2878, 2878, 2879, 2879, 2878, 2878]
 
 
-![block size](plots/plot.png)
+![block size](plots/block.png)
 
 
 ## 1 double pendulum CPU vs GPU
