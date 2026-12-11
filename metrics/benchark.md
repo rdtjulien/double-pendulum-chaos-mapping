@@ -39,7 +39,7 @@
 [2879, 2880, 2878, 2879, 2878, 2878, 2879, 2879, 2878, 2878]
 
 
-![block size](plot.png)
+![block size](plots/plot.png)
 
 
 ## 1 double pendulum CPU vs GPU
@@ -52,7 +52,11 @@
 
 [4, 5, 4, 4, 4, 4, 4, 4, 5, 4]
 
-![cpu vs gpu](cpuvsgpu.png)
+![cpu vs gpu](plots/cpuvsgpu.png)
+
+## Compare two chaos mapping
+
+![Compare two mapping](plots/compare.png)
 
 ## Drift Energy mechanic
 
