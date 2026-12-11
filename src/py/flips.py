@@ -1,15 +1,17 @@
+import imageio_ffmpeg
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FFMpegWriter, FuncAnimation
-import imageio_ffmpeg
-import matplotlib as mpl
 
 WIDTH = 1000
 HEIGHT = 1000
 
+
 def get_flip(path):
     data = np.memmap(path, dtype=np.float32, mode="r")
     return data.reshape(HEIGHT, WIDTH)
+
 
 def animation_flip(data):
     tmax = 30

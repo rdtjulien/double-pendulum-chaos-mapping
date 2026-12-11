@@ -1,7 +1,9 @@
 import matplotlib.pyplot as plt
 import numpy as np
+
 WIDTH = 1000
 HEIGHT = 1000
+
 
 def get_data(path):
     data = np.memmap(path, dtype=np.float32, mode="r")
@@ -15,6 +17,7 @@ def get_data(path):
     t2_frames = frames[:, :, :, 1]
     return t1_frames, t2_frames
 
+
 # The color is from https://github.com/william-ragnarsson/pendulums/blob/main/src/rendering/phaseMap/shaders/palette.wgsl
 def acid(t):
     r = 0.5 * (1 - np.cos(t))
@@ -23,6 +26,7 @@ def acid(t):
 
     return np.clip(np.dstack((r, g, b)), 0, 1)
 
+
 def plot_chaos(t2):
     plt.imshow(
         acid(t2),
@@ -30,6 +34,7 @@ def plot_chaos(t2):
         origin="lower",
     )
     plt.imsave("src/py/plots/img/chaos.png", acid(t2), origin="lower")
+
 
 t1, t2 = get_data("data/pendulum.bin")
 

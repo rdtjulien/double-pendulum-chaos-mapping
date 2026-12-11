@@ -48,7 +48,7 @@ int main()
         v_angular2 = w2;
     }
     auto stop = high_resolution_clock::now();
-    auto duration = duration_cast<milliseconds>(stop-start);
+    auto duration = duration_cast<milliseconds>(stop - start);
     cout << duration.count() << endl;
 
     float x1, x2, y1, y2, tmp_epot, tmp_ecin;

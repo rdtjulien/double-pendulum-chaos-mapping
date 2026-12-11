@@ -1,12 +1,12 @@
+import imageio_ffmpeg
+import matplotlib as mpl
 import matplotlib.animation as animation_pendulum
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 import scipy.integrate
+from matplotlib.animation import FFMpegWriter
 from numpy import cos, sin
-from matplotlib.animation import FFMpegWriter, FuncAnimation
-import imageio_ffmpeg
-import matplotlib as mpl
 
 df = pl.read_csv("data/test.csv")
 

@@ -1,9 +1,9 @@
-import matplotlib.pyplot as plt
-import polars as pl
-from matplotlib.animation import FuncAnimation, FFMpegWriter
-import numpy as np
 import imageio_ffmpeg
 import matplotlib as mpl
+import matplotlib.pyplot as plt
+import numpy as np
+import polars as pl
+from matplotlib.animation import FFMpegWriter, FuncAnimation
 
 
 def get_data(path):
@@ -35,6 +35,7 @@ def map_angles(theta1, theta2):
     plt.ylabel("t2")
     plt.savefig("src/py/plots/img/angles.png")
     plt.close()
+
 
 def plot_energy(e_pot, e_cin):
     e_tot = np.array(e_pot) + np.array(e_cin)
