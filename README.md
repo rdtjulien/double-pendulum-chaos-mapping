@@ -54,7 +54,8 @@ uv run src/py/song.py
 ```
 
 ## Results
-### Chaos
+### Chaos video
+https://github.com/user-attachments/assets/08b990e9-8798-454c-8766-7acc7ddd6268
 
 ## Project structure
 
