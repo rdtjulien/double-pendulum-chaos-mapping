@@ -22,15 +22,16 @@ def block():
 
 
 def cpuvsgpu():
-    run = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    time_cpu = [9, 9, 9, 9, 9, 15, 9, 9, 9, 9]
-    time_gpu = [4, 5, 4, 4, 4, 4, 4, 4, 5, 4]
+    run = [1,10,100,1000,10000,100000,1000000]
+    time_cpu = [0.008, 0.082, 0.474, 3.755, 35.599]
+    time_gpu = [0.018, 0.018, 0.024, 0.045, 0.280, 2.152, 18.742]
 
-    plt.scatter(run, time_cpu, label="CPU")
-    plt.scatter(run, time_gpu, label="GPU")
-    plt.title("CPU vs GPU time for one double pendulum")
-    plt.xlabel("run")
-    plt.ylabel("time [ms]")
+    plt.plot(run[:len(time_cpu)], time_cpu, label="CPU")
+    plt.plot(run, time_gpu, label="GPU")
+    plt.title("CPU sequential vs GPU parallel time")
+    plt.xlabel("N pendulum")
+    plt.ylabel("time [s]")
+    plt.xscale("log", base=10)
     plt.legend()
     plt.savefig("metrics/plots/cpuvsgpu.png")
     plt.close()

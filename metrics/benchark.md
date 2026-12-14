@@ -42,15 +42,26 @@
 ![block size](plots/block.png)
 
 
-## 1 double pendulum CPU vs GPU
+## CPU vs GPU time [ms]
 
-### CPU
+cpu in sequential
+- [1] = [8,8,8,8,8,8,8,8,8,8]
+- [10] = [82,82,82,82,82,83,82,82,82,82]
+- [100] = [776, 730, 474, 789,804, 819, 583, 788,797, 752]
+- [1000] = [5528,4507,4287,3792,3755,4426,4430,4401, 4213,4571]
+- [10000] = [35599, 36998,36056,36930, 36275]
 
-[9, 9, 9, 9, 9, 15, 9, 9, 9, 9]
+gpu in parallel
 
-### GPU
+The first number is the time for the simulation and the second is the data transfert from gpu to cpu 
 
-[4, 5, 4, 4, 4, 4, 4, 4, 5, 4]
+- [1] = [18 / 0]
+- [10] = [18 / 0]
+- [100] = [21 / 3]
+- [1000] = [23 / 22]
+- [10000] = [47 / 233]
+- [100000] = [368 / 1784]
+- [1000000] = [2889 / 15853]
 
 ![cpu vs gpu](plots/cpuvsgpu.png)
 
