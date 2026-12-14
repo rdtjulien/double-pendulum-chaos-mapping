@@ -1,13 +1,13 @@
 # double-pendulum-chaos-mapping
-Simulate a 1000x1000 grid of double pendulum in parallel with CUDA.
+Simulate a 1000x1000 grid of double pendulums in parallel with CUDA.
 
 ## Description
-This project simulate 1'000'000 double pendulum in a grid 1000x1000 in parallel on the GPU with CUDA. Every pendulum in the grid start from a different pair of initial angles to show the chaos.
+This project simulates 1'000'000 double pendulums in a 1000x1000 grid in parallel on the GPU with CUDA. Every pendulum in the grid starts from a different pair of initial angles to show the chaos.
 
 ## Requirements
 - **GPU** NVIDIA GPU with CUDA
 - **C++** `g++`
-- **python** Python 3.10+ with `uv`
+- **Python** Python 3.10+ with `uv`
 
 ## Setup
 
@@ -31,7 +31,7 @@ Compile GPU simulation
 nvcc src/cuda/pendulum.cu -o run
 ```
 
-Run GPU  simulation
+Run GPU simulation
 ```
 # Run chaos mapping
 ./run
@@ -72,5 +72,5 @@ src/
     ├── color_map.py            # Animation chaos mapping
     ├── flips.py                # Animation flips mapping
     ├── song.py                 # Transform angles mapping to sound
-    └── validate_pendulum.py    # Compare two differente double pendulum
+    └── validate_pendulum.py    # Compare two different double pendulum
 ```
