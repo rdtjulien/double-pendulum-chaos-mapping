@@ -123,7 +123,6 @@ __global__ void flipKernel(float *flip, int width, int height, float dt, float t
         t.w1 = 0.0f;
         t.w2 = 0.0f;
 
-        float frames = 1.0f / fps;
         int n = ceil(tmax / dt);
         float f_flip = -1;
 
