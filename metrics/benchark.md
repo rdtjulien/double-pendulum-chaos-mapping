@@ -1,5 +1,7 @@
 # Benchmark
 
+All metrics were done with the pendulumKernel not the flipKernel
+
 ## Block size
 
 ### 1 thread (1,1)

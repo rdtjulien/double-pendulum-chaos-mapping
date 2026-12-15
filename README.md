@@ -2,7 +2,7 @@
 Simulate a 1000x1000 grid of double pendulums in parallel with CUDA.
 
 ## Description
-This project simulates 1'000'000 double pendulums in a 1000x1000 grid in parallel on the GPU with CUDA. Every pendulum in the grid starts from a different pair of initial angles to show the chaos. Every double pendulum evolves independently and is integrated numerically with the method [Runge-kutta 4](https://www.myphysicslab.com/explain/runge-kutta-en.html). The result is the two angles form the pendulum mapped to a color and generated a video to show how the chaotic regions emerge over the time and there is also a video of mapping when a pendulum do flips.
+This project simulates 1'000'000 double pendulums in a 1000x1000 grid in parallel on the GPU with CUDA. Every pendulum in the grid starts from a different pair of initial angles to show the chaos. Every double pendulum evolves independently and is integrated numerically with the method [Runge-kutta 4](https://www.myphysicslab.com/explain/runge-kutta-en.html). The result is the two angles from the pendulum mapped to a color and generated a video to show how the chaotic regions emerge over the time and there is also a video of mapping when a pendulum do flips.
 
 
 ## Project structure
