@@ -67,6 +67,8 @@ The first number is the time for the simulation and the second is the data trans
 
 ## Compare two chaos mapping
 
+The image is from this [project](https://double-pendulum-six.vercel.app/) and the author is william ragnarsson
+
 ![Compare two mapping](plots/compare.png)
 
 ## Drift Energy mechanic
