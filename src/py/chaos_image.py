@@ -5,6 +5,7 @@ WIDTH = 1000
 HEIGHT = 1000
 
 
+# Read data from binary file
 def get_data(path):
     data = np.memmap(path, dtype=np.float32, mode="r")
 
@@ -27,6 +28,7 @@ def acid(t):
     return np.clip(np.dstack((r, g, b)), 0, 1)
 
 
+# Plot chaos angles images
 def plot_chaos(t2):
     plt.imshow(
         acid(t2),

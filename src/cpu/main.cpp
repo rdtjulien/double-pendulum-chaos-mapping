@@ -30,6 +30,7 @@ int main()
 
     vector<float> res1, res2, w_res1, w_res2;
 
+    // Compute simulation
     auto start = high_resolution_clock::now();
     for (int i = 0; i < N; i++)
     {
@@ -54,6 +55,7 @@ int main()
     float x1, x2, y1, y2, tmp_epot, tmp_ecin;
     vector<float> v_x1, v_x2, v_y1, v_y2, v_t, v_th1, v_th2, e_pot, e_cin;
 
+    // Store 50 frames per seconds
     float frames = 1.0f / 50.0f;
     int step = frames / dt;
     for (int i = 0; i < N; i += step)

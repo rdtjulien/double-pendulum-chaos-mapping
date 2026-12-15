@@ -2,6 +2,7 @@
 
 using namespace std;
 
+// Derivate the formula https://www.myphysicslab.com/pendulum/double-pendulum-en.html
 array<float, 4> derivate(float theta1, float theta2, int m1, int m2, int l1, int l2, float g, float w1, float w2)
 {
 
@@ -20,6 +21,7 @@ float update_rk(float dt, float k1, float k2, float k3, float k4)
     return dt / 6.0f * (k1 + 2.0f * k2 + 2.0f * k3 + k4);
 }
 
+// Numerical integration https://www.myphysicslab.com/explain/runge-kutta-en.html
 array<float, 4> rk4_step(float theta1, float theta2, int m1, int m2, int l1, int l2, float g, float w1, float w2, float dt)
 {
     auto [rk1_w1, rk1_w2, rk1_theta1, rk1_theta2] = derivate(theta1, theta2, m1, m2, l1, l2, g, w1, w2);

@@ -8,11 +8,13 @@ WIDTH = 1000
 HEIGHT = 1000
 
 
+# Read data from binary file
 def get_flip(path):
     data = np.memmap(path, dtype=np.float32, mode="r")
     return data.reshape(HEIGHT, WIDTH)
 
 
+# Create a video of flips mapping
 def animation_flip(data):
     tmax = 30
     fps = 50

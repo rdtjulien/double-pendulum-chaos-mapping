@@ -42,6 +42,7 @@ g++ src/cpu/main.cpp -o run
 
 Run CPU simulation
 ```
+# CSV file will be created and stored in data/test.csv
 ./run
 ```
 
@@ -52,10 +53,10 @@ nvcc src/cuda/pendulum.cu -o run
 
 Run GPU simulation
 ```
-# Run chaos mapping
+# Run chaos mapping and a binary file will be created and stored in data/pendulum.bin
 ./run
 
-# Run flip mapping
+# Run flip mapping and a binary file will be created and stored in data/flip.bin
 ./run flip
 ```
 

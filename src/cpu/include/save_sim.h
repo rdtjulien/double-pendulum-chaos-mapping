@@ -2,6 +2,7 @@
 
 using namespace std;
 
+// Save simulation in a csv file
 void store_simulation(string path, vector<float> &x1, vector<float> &x2, vector<float> &y1, vector<float> &y2, vector<float> &t, vector<float> &th1, vector<float> &th2, vector<float> &e_pot, vector<float> &e_cin)
 {
     ofstream file(path);

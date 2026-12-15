@@ -8,6 +8,7 @@ import scipy.integrate
 from matplotlib.animation import FFMpegWriter
 from numpy import cos, sin
 
+# Read data from csv file
 df = pl.read_csv("data/test.csv")
 
 x1_cpp = df["x1"].to_list()
@@ -19,10 +20,12 @@ theta1_cpp = df["th1"].to_list()
 theta2_cpp = df["th2"].to_list()
 
 
+# Compute the rmse between two pendulum
 def rmse(x1, x2):
     return (np.sqrt((x1 - x2) ** 2).mean()).round(2)
 
 
+# Plot the comparison between two pendulum
 def compare(x1, x2, y1, y2, x1_cpp, x2_cpp, y1_cpp, y2_cpp):
 
     plt.figure(figsize=(14, 10))
@@ -62,6 +65,7 @@ def compare(x1, x2, y1, y2, x1_cpp, x2_cpp, y1_cpp, y2_cpp):
 
 
 # https://matplotlib.org/stable/gallery/animation/double_pendulum.html
+# Create a video with two pendulum for comparison
 
 G = 9.81  # acceleration due to gravity, in m/s^2
 L1 = 1.0  # length of pendulum 1 in m

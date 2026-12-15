@@ -26,6 +26,7 @@ struct Derivate
     float w2;
 };
 
+// Derivate the formula https://www.myphysicslab.com/pendulum/double-pendulum-en.html
 __device__ Derivate derivate(float theta1, float theta2, float l1, float l2, float m1, float m2, float g, float w1, float w2)
 {
 
@@ -39,7 +40,7 @@ __device__ Derivate derivate(float theta1, float theta2, float l1, float l2, flo
     return {v_w1, v_w2, w1, w2};
 }
 
-// https://www.myphysicslab.com/explain/runge-kutta-en.html
+// Numerical integration https://www.myphysicslab.com/explain/runge-kutta-en.html
 __device__ Update rk4(Update t, float dt)
 {
 
@@ -142,6 +143,7 @@ __global__ void flipKernel(float *flip, int width, int height, float dt, float t
     }
 }
 
+// Store simulation in a binary file
 __host__ void store_sim(const string &path, const float *pixels, size_t n)
 {
     ofstream file(path, ios::binary);
@@ -170,7 +172,6 @@ int main(int argc, char *argv[])
     dim3 block_size(32, 4);
     dim3 grid_size((width + block_size.x - 1) / block_size.x, (height + block_size.y - 1) / block_size.y);
 
-    // printf("grid size(%d, %d) and block size(%d, %d)", grid_size.x, grid_size.y, block_size.x, block_size.y);
     if (argc > 1 && string(argv[1]) == "flip")
     {
         float *flips;

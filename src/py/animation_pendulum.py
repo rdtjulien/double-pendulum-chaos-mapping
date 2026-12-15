@@ -6,6 +6,7 @@ import polars as pl
 from matplotlib.animation import FFMpegWriter, FuncAnimation
 
 
+# Get data from csv
 def get_data(path):
 
     df = pl.read_csv(path)
@@ -26,6 +27,7 @@ def get_data(path):
     return x1, x2, y1, y2, t, theta1, theta2, e_pot, e_cin
 
 
+# Plot angles
 def map_angles(theta1, theta2):
     plt.scatter(theta1, theta2)
     plt.xlim(-np.pi, np.pi)
@@ -37,6 +39,7 @@ def map_angles(theta1, theta2):
     plt.close()
 
 
+# Plot energy of the system
 def plot_energy(e_pot, e_cin):
     e_tot = np.array(e_pot) + np.array(e_cin)
     plt.plot(e_pot, label="Epot")
@@ -49,6 +52,7 @@ def plot_energy(e_pot, e_cin):
     plt.close()
 
 
+# Animation of pendulum, angles and energy
 def animate_pendulum(x1, x2, y1, y2, theta1, theta2, e_pot, e_cin, t):
     fps = 60
     interval = 1000 / fps

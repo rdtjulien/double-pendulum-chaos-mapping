@@ -3,6 +3,7 @@ import polars as pl
 from scipy.io.wavfile import write
 
 
+# Read data from csv
 def get_data(path):
 
     df = pl.read_csv(path)
@@ -13,6 +14,7 @@ def get_data(path):
     return theta1, theta2
 
 
+# Transform angles from [-pi, pi] to [200, 5000] hz and resample
 def transform_angles(theta1, theta2):
 
     time = 10
@@ -30,6 +32,7 @@ def transform_angles(theta1, theta2):
     return np.sin(sound)
 
 
+# Create and save audio
 def play_sound(sound):
     audio = (sound * 0.1).astype(np.float32)
 

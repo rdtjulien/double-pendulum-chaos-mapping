@@ -10,6 +10,7 @@ WIDTH = 1000
 HEIGHT = 1000
 
 
+# Read data from binary file
 def get_data(path):
     data = np.memmap(path, dtype=np.float32, mode="r")
 
@@ -23,6 +24,7 @@ def get_data(path):
     return t1_frames, t2_frames
 
 
+# Create RGB color
 def rgb(t1, t2):
     r = 0.5 * (1 - np.sin(t1))
     g = 0.5 * (1 - np.cos(t2))
@@ -31,18 +33,21 @@ def rgb(t1, t2):
     return np.clip(np.dstack((r, g, b)), 0, 1)
 
 
+# Load image and resize
 def load_image(path):
     img = Image.open(path).convert("RGB")
     res = img.resize((WIDTH, HEIGHT))
     return np.array(np.flipud(res))
 
 
+# Get the color from image
 def color_image(t1, t2, img_array):
     x = ((t1 + np.pi) / (2 * np.pi)) * WIDTH % WIDTH
     y = ((t2 + np.pi) / (2 * np.pi)) * HEIGHT % HEIGHT
     return img_array[y.astype(int), x.astype(int)]
 
 
+# Create a video of choas mapping
 def animation_chaos(t1_frames, t2_frames):
     fps = 50
 
