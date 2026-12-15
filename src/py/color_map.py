@@ -52,6 +52,8 @@ def animation_chaos(t1_frames, t2_frames):
     fps = 50
 
     num_frames = len(t1_frames)
+
+    # If you want to change the image, you just need to change the image in the folder img/
     img_array = load_image("img/isc.png")
 
     fig, ax = plt.subplots(figsize=(10, 10))

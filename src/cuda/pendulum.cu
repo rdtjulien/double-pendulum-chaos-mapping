@@ -124,9 +124,7 @@ __global__ void flipKernel(float *flip, int width, int height, float dt, float t
         t.w2 = 0.0f;
 
         float frames = 1.0f / fps;
-        int step = frames / dt;
         int n = ceil(tmax / dt);
-        int frame = 0;
         float f_flip = -1;
 
         for (int i = 0; i < n; i++)
